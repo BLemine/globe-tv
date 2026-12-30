@@ -1,0 +1,24 @@
+{
+  "name": "globe-tv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Globe TV: spin the globe and watch live TV from anywhere",
+  "license": "MIT",
+  "scripts": {
+    "channels": "node tools/channels.js",
+    "check": "node tools/channels.js --check",
+    "build": "node build.js",
+    "serve": "node tools/serve.js",
+    "test": "node --test test/channels.test.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "5.2.8",
+    "d3-geo": "3.1.1",
+    "esbuild": "0.25.0",
+    "hls.js": "1.6.19",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2",
+    "world-countries": "5.1.0"
+  }
+}

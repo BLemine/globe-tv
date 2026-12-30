@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Globe TV</title>
+<meta name="description" content="Spin the globe, pick a country and watch the TV channels that are live there.">
+<meta name="theme-color" content="#74777b">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body class="idle">
+<main class="card" id="card">
+  <canvas id="globe" role="img" aria-label="Globe with countries coloured by number of TV channels. Use the Country menu to pick one with the keyboard."></canvas>
+  <header>
+    <h1>Globe TV</h1>
+    <p id="total">Loading channels</p>
+  </header>
+  <div class="tools">
+    <button id="random" class="hot">Surprise me</button>
+    <button id="zin" aria-label="Zoom in">+</button>
+    <button id="zout" aria-label="Zoom out">−</button>
+  </div>
+  <p id="tip" hidden></p>
+  <ul id="bars" aria-label="Channels per country"></ul>
+</main>
+
+<section class="set" aria-label="Player">
+  <div class="screen">
+    <video id="video" playsinline controls></video>
+    <canvas id="noise" width="160" height="90" aria-hidden="true"></canvas>
+    <div id="message" role="status"></div>
+  </div>
+  <div class="now">
+    <div class="what"><strong id="nowname"></strong><span id="nowmeta"></span></div>
+    <button id="prev" aria-label="Previous channel" title="Previous channel (←)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+    <button id="next" aria-label="Next channel" title="Next channel (→)"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+    <button id="save" aria-pressed="false" aria-label="Save channel" title="Save channel (S)"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg></button>
+    <button id="big" aria-pressed="false" aria-label="Big screen" title="Big screen (B)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>
+  </div>
+</section>
+
+<section class="guide" aria-label="Channels">
+  <div class="find">
+    <input id="q" type="search" placeholder="Search channels or countries" aria-label="Search channels or countries" autocomplete="off">
+    <select id="country" aria-label="Country"></select>
+    <select id="genre" aria-label="Type of channel"></select>
+    <button id="saved" aria-pressed="false">Saved</button>
+  </div>
+  <div class="title"><h2 id="where"></h2><p id="count"></p></div>
+  <ul id="list"></ul>
+</section>
+</body>
+</html>
