@@ -100,18 +100,36 @@ export async function check(url, origin) {
   }
 }
 
-async function checkAll(data, origin) {
+export async function checkAll(data, origin, wait = 4000) {
   const jobs = data.channels.flatMap(c => c.s.map(s => ({ c, s }))), total = jobs.length, why = {};
   let done = 0, ok = 0;
+  // Few at a time per server, or the big hosts answer "too many requests" for channels that are fine.
+  const hosts = new Map();
+  for (const j of jobs) { const h = domain(new URL(j.s.u).hostname); if (!hosts.has(h)) hosts.set(h, { list: [], busy: 0 }); hosts.get(h).list.push(j); }
+  const take = () => {
+    let best = null;
+    for (const h of hosts.values()) if (h.list.length && h.busy < 8 && (!best || h.list.length > best.list.length)) best = h;
+    if (best) best.busy++;
+    return best && { host: best, j: best.list.pop() };
+  };
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  const patient = async url => {
+    for (let n = 0; ; n++) try { return await check(url, origin); } catch (e) { if (e.status !== 429 || n === 2) throw e; await pause(wait * (n + 1)); }
+  };
   const worker = async () => {
-    for (let j; (j = jobs.pop());) {
-      try { await check(j.s.u, origin); ok++; }
+    while ([...hosts.values()].some(h => h.list.length)) {
+      const t = take();
+      if (!t) { await pause(50); continue; }
+      const { j } = t;
+      try { await patient(j.s.u); ok++; }
       catch (e) {
         // This runs from one place, so a region-locked stream that says "forbidden" may still work for others.
-        if (!(j.s.geo && (e.status === 403 || e.status === 451))) j.s.dead = 1;
+        // 429 only says that we asked too often, so it is no reason to drop a channel either.
+        if (e.status !== 429 && !(j.s.geo && (e.status === 403 || e.status === 451))) j.s.dead = 1;
         const k = e.name === 'TimeoutError' ? 'timeout' : e.message === 'fetch failed' ? 'unreachable' : e.message;
         why[k] = (why[k] || 0) + 1;
       }
+      t.host.busy--;
       if (++done % 500 === 0) console.log(`${done}/${total} checked, ${ok} working`);
     }
   };

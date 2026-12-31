@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Globe TV",
+  "short_name": "Globe TV",
+  "description": "Spin the globe, pick a country and watch the TV channels that are live there.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#74777b",
+  "theme_color": "#74777b",
+  "categories": ["entertainment", "news"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Surprise me", "url": "./?go=random", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Saved channels", "url": "./?go=saved", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "shot-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "The globe and the channel guide" },
+    { "src": "shot-narrow.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Globe TV on a phone" }
+  ]
+}

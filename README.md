@@ -34,6 +34,16 @@ npm run serve     # http://localhost:8080
 
 It then runs every morning. GitHub pauses scheduled workflows after 60 days without repo activity. On a custom domain, change `SITE_ORIGIN` in the workflow to match, since the checker tests streams for that address.
 
+## Install as an app
+
+Globe TV is a PWA. Chrome, Edge and Android show an Install button. In Safari the same button explains Add to Home Screen (iPhone, iPad) or Add to Dock (Mac).
+
+- The app and the last channel list are kept on the device, so it opens offline. Watching still needs a connection.
+- Video, playlists and logos are never cached.
+- A new version waits until you press Update, so it never interrupts a channel. The daily channel list needs no update.
+
+The service worker is `src/sw.js`. The build fills in its version from the content of the app files.
+
 ## Keys
 
 | Key | Action |
@@ -51,7 +61,7 @@ It then runs every morning. GitHub pauses scheduled workflows after 60 days with
 
 Only https HLS streams that need no special headers. Left out: adult and closed channels, everything on iptv-org's blocklist, bare IP addresses, and unusual ports unless the host is the channel's own domain. With `npm run check`, a stream must also answer with the CORS headers browsers need, from playlist to first video segment, and carry no DRM.
 
-The checker sees the world from GitHub's servers, so some region-locked channels are misjudged.
+The checker opens at most 8 streams at a time per server, and keeps channels that answer "too many requests" (HTTP 429), since that says nothing about the channel. It sees the world from GitHub's servers, so some region-locked channels are misjudged.
 
 Safari uses its built-in player first and falls back to hls.js. Other browsers use hls.js.
 

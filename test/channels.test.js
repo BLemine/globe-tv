@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 process.env.ALLOW_HTTP = '1';
-const { browserCandidate, assemble, check } = await import('../tools/channels.js');
+const { browserCandidate, assemble, check, checkAll } = await import('../tools/channels.js');
 const S = (url, more) => ({ channel: 'A.ma', url, quality: '720p', labels: [], ...more });
 
 test('keeps only streams a web page could play', () => {
@@ -32,4 +32,24 @@ test('checks playlist, variant and segment the way a browser would', async t => 
   const at = p => check(`http://127.0.0.1:${srv.address().port}/${p}.m3u8`, 'https://blemine.github.io');
   await at('ok'); await at('moved');
   for (const [p, why] of [['nocors', /CORS/], ['badseg', /CORS/], ['moved2', /CORS/], ['html', /not a playlist/], ['drm', /DRM/], ['gone', /404/]]) await assert.rejects(at(p), why, p);
+});
+
+test('is gentle with servers, and keeps channels that answer "too many requests"', async t => {
+  let now = 0, most = 0; const asked = {};
+  const srv = http.createServer(async (q, r) => {
+    most = Math.max(most, ++now); await new Promise(f => setTimeout(f, 5)); now--;
+    const h = { 'Access-Control-Allow-Origin': '*' }; asked[q.url] = (asked[q.url] || 0) + 1;
+    if (q.url === '/busy' || (q.url === '/once' && asked[q.url] === 1)) return r.writeHead(429, h).end();
+    if (q.url === '/gone') return r.writeHead(404, h).end();
+    r.writeHead(200, h).end(q.url === '/seg' ? 'x' : '#EXTM3U\n#EXTINF:4,\nseg');
+  });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); t.after(() => srv.close());
+  const u = p => ({ u: `http://127.0.0.1:${srv.address().port}/${p}` });
+  const channels = ['busy', 'once', 'gone', ...Array.from({ length: 40 }, (_, i) => `ok${i}`)].map(p => ({ id: p, c: 'MA', s: [u(p)] }));
+  const data = { channels, countries: { MA: 'Morocco' } };
+  await checkAll(data, 'https://blemine.github.io', 5);
+  const ids = data.channels.map(c => c.id);
+  assert.ok(ids.includes('busy') && ids.includes('once') && !ids.includes('gone'));
+  assert.equal(ids.length, 42);
+  assert.ok(most <= 8, `${most} at once`);
 });

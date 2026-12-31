@@ -1,5 +1,6 @@
 import { createGlobe } from './globe.js';
 import { createPlayer } from './player.js';
+import { setupApp } from './pwa.js';
 
 const $ = id => document.getElementById(id), body = document.body;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -37,7 +38,10 @@ async function boot() {
   message(el('p', { textContent: 'Pick a country, then a channel.' }));
 
   const first = byId.get(decodeURIComponent(location.hash.slice(1)));
-  if (first) { pick(first.c); tune(first); } else { pick(home(), false); globe.fly(country ?? 'MA', true); }
+  const go = new URLSearchParams(location.search).get('go'); // home screen shortcuts
+  if (first) { pick(first.c); tune(first); }
+  else if (go === 'random') surprise();
+  else if (go === 'saved') { globe.fly(home() ?? 'MA', true); $('saved').click(); } else { pick(home(), false); globe.fly(country ?? 'MA', true); }
 }
 
 // Start where the viewer's clock says they are. No location request needed.
@@ -200,6 +204,10 @@ function muted() {
   state(''); message(actions(btn('Turn sound on', () => { v.muted = false; done(); }, 'hot')));
 }
 function fail(why = []) {
+  if (!navigator.onLine) { // not the channel's fault, so don't mark it as dead
+    skipping = 0; state('failed');
+    return message(el('p', { textContent: 'You’re offline. Channels need an internet connection.' }), actions(btn('Try again', () => tune(now), 'hot')));
+  }
   console.info('Globe TV:', now.id, why);
   dead.add(now.id); refreshRows();
   if (skipping-- > 1) return jump();
@@ -219,3 +227,4 @@ function static_(on) {
 }
 
 boot().catch(e => { console.error(e); $('total').textContent = 'Channels didn’t load. Check your connection and reload.'; });
+setupApp({ idle: () => !now || $('video').paused });
